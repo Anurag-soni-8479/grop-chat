@@ -5,216 +5,686 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Community Chat</title>
+
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
 
     <style>
+        :root {
+            --lime: #c7ff38;
+            --bg: #10120f;
+            --panel: rgba(255, 255, 255, .075);
+            --border: rgba(255, 255, 255, .13);
+            --muted: #9b9f91;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
         }
 
         body {
-            background: #1e1e1e;
+            font-family: "DM Sans", sans-serif;
             color: white;
-            height: 100vh;
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 15% 15%, rgba(199, 255, 56, .12), transparent 35%),
+                radial-gradient(circle at 90% 85%, rgba(119, 145, 53, .13), transparent 35%),
+                #10120f;
         }
 
-        /* Join Screen */
+        /* Background Glow */
+        .glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: var(--lime);
+            filter: blur(150px);
+            opacity: .10;
+            pointer-events: none;
+        }
 
+        /* JOIN SCREEN */
         #joinScreen {
-            height: 100vh;
+            position: fixed;
+            inset: 0;
+            z-index: 10;
             display: flex;
             justify-content: center;
             align-items: center;
+            padding: 20px;
+            background: rgba(10, 12, 9, .65);
+            backdrop-filter: blur(12px);
         }
 
-        .card {
-            width: 350px;
-            background: #252526;
-            padding: 30px;
-            border-radius: 15px;
+        .join-card {
+            width: 100%;
+            max-width: 390px;
+            padding: 42px 32px;
             text-align: center;
-            box-shadow: 0 0 20px rgba(0, 0, 0, .4);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            background: rgba(255, 255, 255, .075);
+            backdrop-filter: blur(30px);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, .4);
         }
 
-        .card h1 {
-            margin-bottom: 20px;
-            color: #4fc3f7;
+        .logo {
+            width: 70px;
+            height: 70px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 22px;
+            border-radius: 23px;
+            background: var(--lime);
+            color: #151a0b;
+            font-size: 32px;
+            box-shadow: 0 0 35px rgba(199, 255, 56, .2);
         }
 
-        .card input {
+        .join-card h1 {
+            font-size: 27px;
+            letter-spacing: -1px;
+        }
+
+        .join-card p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 12px 0 28px;
+        }
+
+        .join-card input {
             width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            background: #3c3c3c;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            outline: none;
+            background: rgba(0, 0, 0, .25);
             color: white;
-            margin-bottom: 15px;
+            font: inherit;
+            margin-bottom: 14px;
         }
 
-        .card button {
+        .join-card input:focus {
+            border-color: var(--lime);
+        }
+
+        .join-btn {
             width: 100%;
-            padding: 12px;
+            padding: 16px;
             border: none;
-            border-radius: 8px;
-            background: #0078d4;
-            color: white;
+            border-radius: 14px;
+            background: var(--lime);
+            color: #151a0b;
+            font: inherit;
+            font-weight: 800;
             cursor: pointer;
+            transition: .2s;
         }
 
-        .card button:hover {
-            background: #0098ff;
+        .join-btn:hover {
+            background: white;
+            transform: translateY(-2px);
         }
 
-        /* Chat UI */
+        .join-footer {
+            margin-top: 25px;
+            font-size: 10px;
+            color: #777d70;
+            letter-spacing: 2px;
+        }
 
+        /* CHAT LAYOUT */
         #chatApp {
             display: none;
             height: 100vh;
-        }
-
-        .sidebar {
-            width: 250px;
-            background: #252526;
-            border-right: 1px solid #333;
             padding: 20px;
+            gap: 18px;
+            position: relative;
+            z-index: 1;
         }
 
-        .sidebar h2 {
-            margin-bottom: 20px;
-            color: #4fc3f7;
+        /* SIDEBAR */
+        .sidebar {
+            width: 265px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 23px 17px;
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            background: var(--panel);
+            backdrop-filter: blur(25px);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 8px 30px;
+        }
+
+        .brand-logo {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: var(--lime);
+            color: #151a0b;
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .section-label {
+            padding: 12px 10px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #858a7a;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px;
+            border-radius: 13px;
+            margin-bottom: 7px;
+            color: #c4c7bd;
+            font-size: 13px;
+        }
+
+        .nav-item.active {
+            background: rgba(199, 255, 56, .13);
+            border: 1px solid rgba(199, 255, 56, .18);
+            color: var(--lime);
+        }
+
+        .online-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .online-count {
+            color: var(--lime);
+            font-size: 10px;
+        }
+
+        #usersList {
+            list-style: none;
+            overflow-y: auto;
+            flex: 1;
         }
 
         .user {
-            background: #2d2d30;
+            display: flex;
+            align-items: center;
+            gap: 10px;
             padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 10px;
+            border-radius: 12px;
+            font-size: 12px;
         }
 
+        .user:hover {
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(199, 255, 56, .15);
+            border: 1px solid rgba(199, 255, 56, .25);
+            color: var(--lime);
+            font-weight: 700;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            margin-left: auto;
+            border-radius: 50%;
+            background: var(--lime);
+            box-shadow: 0 0 8px var(--lime);
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 8px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .profile-avatar {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--lime);
+            color: #151a0b;
+            font-weight: 800;
+        }
+
+        .profile-name {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .profile-status {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 4px;
+        }
+
+        /* MAIN CHAT */
         .main {
             flex: 1;
+            min-width: 0;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 26px;
+            background: rgba(255, 255, 255, .055);
+            backdrop-filter: blur(25px);
         }
 
         .topbar {
-            height: 60px;
-            background: #252526;
+            height: 80px;
+            flex-shrink: 0;
             display: flex;
             align-items: center;
-            padding: 0 20px;
-            border-bottom: 1px solid #333;
+            justify-content: space-between;
+            padding: 0 25px;
+            border-bottom: 1px solid var(--border);
         }
 
+        .room-title {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .room-sub {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .connection {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 13px;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .connection-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #777;
+        }
+
+        .connection.online .connection-dot {
+            background: var(--lime);
+            box-shadow: 0 0 8px var(--lime);
+        }
+
+        /* CHAT MESSAGES */
         .chat {
             flex: 1;
-            padding: 20px;
             overflow-y: auto;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 17px;
         }
 
-        .msg {
-            background: #2d2d30;
-            width: max-content;
-            max-width: 70%;
-            padding: 10px 15px;
-            border-radius: 10px;
+        .empty-state {
+            margin: auto;
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 2;
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            color: var(--lime);
             margin-bottom: 10px;
         }
 
-        .bottom {
+        .message-row {
             display: flex;
-            padding: 15px;
-            background: #252526;
             gap: 10px;
+            align-items: flex-end;
+            max-width: 78%;
         }
 
-        .bottom input {
+        .message-row.mine {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            color: var(--lime);
+            background: rgba(255, 255, 255, .1);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .message-row.mine .message-content {
+            align-items: flex-end;
+        }
+
+        .message-meta {
+            display: flex;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .bubble {
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, .09);
+            border-radius: 4px 16px 16px 16px;
+            background: rgba(255, 255, 255, .09);
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .mine .bubble {
+            border-color: rgba(199, 255, 56, .2);
+            border-radius: 16px 4px 16px 16px;
+            background: rgba(199, 255, 56, .15);
+        }
+
+        /* MESSAGE INPUT */
+        .bottom {
+            padding: 18px 23px 22px;
+            border-top: 1px solid var(--border);
+        }
+
+        .composer {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 10px 9px 17px;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background: rgba(0, 0, 0, .2);
+        }
+
+        .composer input {
             flex: 1;
-            padding: 12px;
+            min-width: 0;
             border: none;
-            border-radius: 8px;
-            background: #3c3c3c;
+            outline: none;
+            background: transparent;
             color: white;
+            font: inherit;
+            font-size: 13px;
         }
 
-        .bottom button {
-            padding: 12px 20px;
+        .composer input::placeholder {
+            color: #777d70;
+        }
+
+        .send-btn {
+            width: 43px;
+            height: 43px;
             border: none;
-            border-radius: 8px;
-            background: #0078d4;
+            border-radius: 13px;
+            background: var(--lime);
+            color: #151a0b;
+            font-size: 20px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .send-btn:hover {
+            background: white;
+        }
+
+        .hint {
+            color: #777d70;
+            font-size: 10px;
+            padding: 10px 5px 0;
+        }
+
+        /* MOBILE */
+        .mobile-menu {
+            display: none;
+            border: none;
+            background: transparent;
             color: white;
+            font-size: 22px;
+        }
+
+        @media(max-width: 760px) {
+            #chatApp {
+                padding: 9px;
+                gap: 0;
+            }
+
+            .sidebar {
+                position: fixed;
+                z-index: 5;
+                left: 9px;
+                top: 9px;
+                bottom: 9px;
+                width: 265px;
+                transform: translateX(-120%);
+                transition: .3s;
+                box-shadow: 20px 0 50px rgba(0, 0, 0, .4);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main {
+                border-radius: 21px;
+            }
+
+            .mobile-menu {
+                display: block;
+            }
+
+            .topbar {
+                height: 72px;
+                padding: 0 13px;
+                gap: 10px;
+            }
+
+            .room-title {
+                font-size: 14px;
+            }
+
+            .connection {
+                font-size: 9px;
+                padding: 7px 9px;
+            }
+
+            .chat {
+                padding: 17px 11px;
+            }
+
+            .message-row {
+                max-width: 92%;
+            }
+
+            .bottom {
+                padding: 12px;
+            }
+
+            .hint {
+                display: none;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- Join Screen -->
-    <div id="joinScreen">
-        <div class="card">
-            <h1>💬 Community Chat</h1>
-            <input type="text" id="username" placeholder="Enter Your Name">
-            <button onclick="joinChat()">Join Chat</button>
-        </div>
-    </div>
+    <div class="glow" style="top:-100px;left:-100px;"></div>
+    <div class="glow" style="bottom:-150px;right:-100px;"></div>
 
-    <!-- Chat Screen -->
+    <!-- JOIN SCREEN -->
+    <section id="joinScreen">
+        <div class="join-card">
+            <div class="logo">✦</div>
+
+            <h1>Welcome to Community</h1>
+
+            <p>
+                One space. Real conversations.<br>
+                Connect with your people.
+            </p>
+
+            <input type="text" id="username" placeholder="Enter your name" maxlength="30" autocomplete="off">
+
+            <button class="join-btn" onclick="joinChat()">
+                Enter Community →
+            </button>
+
+            <div class="join-footer">✦ YOUR SPACE TO CONNECT</div>
+        </div>
+    </section>
+
+    <!-- CHAT APP -->
     <div id="chatApp">
 
-        <div class="sidebar">
-            <h2>Online Users</h2>
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
 
-            <div class="user" id="currentUser">
-                You
-            </div>
-        </div>
+            <div class="brand">
+                <div class="brand-logo">✦</div>
 
-        <div class="main">
-
-            <div class="topbar">
-                🌐 Global Community Chat
-            </div>
-
-            <div class="chat" id="chatBox">
-                <div class="msg">
-                    Welcome to the chat room 👋
+                <div>
+                    <div class="brand-title">Community</div>
+                    <div class="brand-sub">Your people, your space</div>
                 </div>
             </div>
 
-            <div class="bottom">
-                <input type="text" id="messageInput" placeholder="Type a message...">
-                <button onclick="sendMessage()">Send</button>
+            <div class="section-label">WORKSPACE</div>
+
+            <div class="nav-item active">
+                <span>◈</span> Global Chat
             </div>
 
-        </div>
+            <div class="nav-item">
+                <span>✧</span> Community Space
+            </div>
 
+            <div class="section-label online-heading">
+                <span>ONLINE MEMBERS</span>
+                <span class="online-count" id="onlineCount">0 ONLINE</span>
+            </div>
+
+            <ul id="usersList"></ul>
+
+            <div class="profile">
+                <div class="profile-avatar" id="profileAvatar">U</div>
+
+                <div>
+                    <div class="profile-name" id="profileName">User</div>
+                    <div class="profile-status">● Active now</div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="main">
+
+            <header class="topbar">
+
+                <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
+
+                <div>
+                    <div class="room-title">Global Community</div>
+                    <div class="room-sub">A place to talk and connect</div>
+                </div>
+
+                <div class="connection" id="connectionStatus">
+                    <span class="connection-dot"></span>
+                    <span id="connectionText">Connecting...</span>
+                </div>
+
+            </header>
+
+            <section class="chat" id="chatBox">
+
+                <div class="empty-state">
+                    <div class="empty-icon">✦</div>
+                    Welcome to your community
+                </div>
+
+            </section>
+
+            <footer class="bottom">
+
+                <div class="composer">
+
+                    <input type="text" id="messageInput" placeholder="Write something to the community..."
+                        maxlength="2000" autocomplete="off">
+
+                    <button class="send-btn" onclick="sendMessage()">➤</button>
+
+                </div>
+
+                <div class="hint">Press Enter to send your message</div>
+
+            </footer>
+
+        </main>
     </div>
 
     <script>
+        /* ORIGINAL BACKEND CONNECTION - UNCHANGED */
         const socket = io("https://grop-chat.onrender.com", {
             transports: ["websocket"]
         });
 
         let userName = "";
-
-        socket.on("chatCleared", () => {
-
-            const chatBox = document.getElementById("chatBox");
-
-            chatBox.innerHTML = `
-        <div class="msg">
-            Chat history was cleared automatically.
-        </div>`;
-
-        });
-
-        function scrollToBottom() {
-            const chatBox = document.getElementById("chatBox");
-            chatBox.scrollTop = chatBox.scrollHeight;
-        }
 
         function joinChat() {
 
@@ -231,12 +701,117 @@
 
             document.getElementById("joinScreen").style.display = "none";
             document.getElementById("chatApp").style.display = "flex";
+
+            document.getElementById("profileName").textContent = userName;
+            document.getElementById("profileAvatar").textContent =
+                userName.charAt(0).toUpperCase();
         }
 
+        document.getElementById("username").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") joinChat();
+        });
+
+        function scrollToBottom() {
+            const chatBox = document.getElementById("chatBox");
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function displayMessage(msg) {
+
+            const chatBox = document.getElementById("chatBox");
+
+            const empty = chatBox.querySelector(".empty-state");
+            if (empty) empty.remove();
+
+            const row = document.createElement("div");
+            row.className = "message-row";
+
+            if (msg.user === userName) {
+                row.classList.add("mine");
+            }
+
+            const avatar = document.createElement("div");
+            avatar.className = "message-avatar";
+            avatar.textContent = (msg.user || "?").charAt(0).toUpperCase();
+
+            const content = document.createElement("div");
+            content.className = "message-content";
+
+            const meta = document.createElement("div");
+            meta.className = "message-meta";
+
+            const sender = document.createElement("span");
+            sender.textContent = msg.user || "Unknown";
+
+            const time = document.createElement("span");
+            time.textContent = msg.time || "";
+
+            meta.append(sender, time);
+
+            const bubble = document.createElement("div");
+            bubble.className = "bubble";
+            bubble.textContent = msg.text || "";
+
+            content.append(meta, bubble);
+            row.append(avatar, content);
+
+            chatBox.appendChild(row);
+
+            scrollToBottom();
+        }
+
+        /* OLD MESSAGES - ORIGINAL EVENT */
+        socket.on("oldMessages", (msgs) => {
+
+            const chatBox = document.getElementById("chatBox");
+            chatBox.innerHTML = "";
+
+            if (!msgs || msgs.length === 0) {
+                showEmpty("No messages yet. Start a conversation!");
+                return;
+            }
+
+            msgs.forEach(displayMessage);
+        });
+
+        /* NEW MESSAGE - ORIGINAL EVENT */
+        socket.on("newMessage", (msg) => {
+            displayMessage(msg);
+        });
+
+        /* ONLINE USERS - ORIGINAL EVENT */
+        socket.on("users", (users) => {
+
+            const list = document.getElementById("usersList");
+            list.innerHTML = "";
+
+            document.getElementById("onlineCount").textContent =
+                users.length + " ONLINE";
+
+            users.forEach(user => {
+
+                const li = document.createElement("li");
+                li.className = "user";
+
+                const avatar = document.createElement("div");
+                avatar.className = "avatar";
+                avatar.textContent = user.charAt(0).toUpperCase();
+
+                const name = document.createElement("span");
+                name.textContent = user;
+
+                const dot = document.createElement("span");
+                dot.className = "dot";
+
+                li.append(avatar, name, dot);
+                list.appendChild(li);
+            });
+        });
+
+        /* SEND MESSAGE - ORIGINAL PAYLOAD */
         function sendMessage() {
 
             const input = document.getElementById("messageInput");
-
             const text = input.value.trim();
 
             if (!text) return;
@@ -247,72 +822,54 @@
             });
 
             input.value = "";
+            input.focus();
         }
 
-        document.getElementById("messageInput").addEventListener("keypress", function (e) {
-            if (e.key === "Enter") {
-                sendMessage();
-            }
+        document.getElementById("messageInput").addEventListener("keydown", function (e) {
+            if (e.key === "Enter") sendMessage();
         });
 
-        socket.on("oldMessages", (msgs) => {
+        /* CHAT CLEARED - ORIGINAL EVENT */
+        socket.on("chatCleared", () => {
+            showEmpty("Chat history was cleared automatically.");
+        });
+
+        function showEmpty(message) {
 
             const chatBox = document.getElementById("chatBox");
-
             chatBox.innerHTML = "";
 
-            msgs.forEach(msg => {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
 
-                const div = document.createElement("div");
+            const icon = document.createElement("div");
+            icon.className = "empty-icon";
+            icon.textContent = "✦";
 
-                div.className = "msg";
+            const text = document.createElement("div");
+            text.textContent = message;
 
-                div.innerHTML = `<b>${msg.user}:</b> ${msg.text}`;
+            empty.append(icon, text);
+            chatBox.appendChild(empty);
+        };
 
-                chatBox.appendChild(div);
-            });
-
-            scrollToBottom();
-        });
-
-        socket.on("newMessage", (msg) => {
-
-            const div = document.createElement("div");
-
-            div.className = "msg";
-
-            div.innerHTML = `<b>${msg.user}:</b> ${msg.text}`;
-
-            document.getElementById("chatBox").appendChild(div);
-
-            scrollToBottom();
-        });
-
-        socket.on("users", (users) => {
-
-            const sidebar = document.querySelector(".sidebar");
-
-            sidebar.innerHTML = "<h2>Online Users</h2>";
-
-            users.forEach(user => {
-
-                const div = document.createElement("div");
-
-                div.className = "user";
-
-                div.textContent = "🟢 " + user;
-
-                sidebar.appendChild(div);
-            });
-        });
-
+        /* CONNECTION STATUS */
         socket.on("connect", () => {
-            console.log("Connected to server");
+            const status = document.getElementById("connectionStatus");
+            status.classList.add("online");
+            document.getElementById("connectionText").textContent = "Connected";
         });
 
         socket.on("disconnect", () => {
-            console.log("Disconnected from server");
+            const status = document.getElementById("connectionStatus");
+            status.classList.remove("online");
+            document.getElementById("connectionText").textContent = "Disconnected";
         });
+
+        /* MOBILE SIDEBAR */
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("open");
+        }
     </script>
 
 </body>
